@@ -1,7 +1,7 @@
 ---
 title: "Which MCP to use"
 description: "This repository's .NET MCP server with seven analysis tools, versus Egoushka/oura-mcp-app, the Node server that renders interactive charts."
-order: 2
+order: 8
 section: "Get started"
 ---
 
