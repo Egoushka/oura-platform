@@ -3,10 +3,12 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    cooldown: { default-days: 6 }
     commit-message: { prefix: ci }
   - package-ecosystem: nuget
     directory: /
     schedule: { interval: weekly }
+    cooldown: { default-days: 6, semver-major-days: 10 }
     commit-message: { prefix: build }
     # The projects target net10; the 11.x packages need an SDK and runtime bump first.
     ignore:
