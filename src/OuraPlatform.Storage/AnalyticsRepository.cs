@@ -229,6 +229,34 @@ public sealed class AnalyticsRepository(NpgsqlDataSource dataSource)
         return rows.ToArray();
     }
 
+    /// <summary>
+    /// Calendar and tag events starting in [now, now + hours], oldest first. Time and kind only: the
+    /// label and meta (titles, locations, attendees) are never selected, so they cannot leak.
+    /// </summary>
+    public async Task<IReadOnlyList<UpcomingEvent>> UpcomingContextAsync(
+        DateTimeOffset now, int hours, string? kind, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+
+        var rows = await connection.QueryAsync<(string Kind, DateTime Ts, DateTime? EndsAt)>(new CommandDefinition(
+            """
+            select kind, ts, ends_at
+            from context
+            where ts >= @from and ts <= @to and (@kind::text is null or kind = @kind)
+            order by ts
+            """,
+            new { from = now.UtcDateTime, to = now.AddHours(hours).UtcDateTime, kind },
+            cancellationToken: cancellationToken)).ConfigureAwait(false);
+
+        return rows
+            .Select(r => new UpcomingEvent(
+                r.Kind,
+                new DateTimeOffset(DateTime.SpecifyKind(r.Ts, DateTimeKind.Utc)),
+                r.EndsAt is { } e ? new DateTimeOffset(DateTime.SpecifyKind(e, DateTimeKind.Utc)) : null,
+                (int)Math.Floor((DateTime.SpecifyKind(r.Ts, DateTimeKind.Utc) - now.UtcDateTime).TotalMinutes)))
+            .ToArray();
+    }
+
     /// <summary>Coverage, so a caller can tell "no correlation" from "no data".</summary>
     public async Task<WarehouseCoverage> CoverageAsync(CancellationToken cancellationToken)
     {
@@ -267,6 +295,9 @@ public sealed record HourBand(int HoursIn, string Metric, decimal Mean);
 
 public sealed record NightDetail(
     NightHeadline Headline, IReadOnlyList<PhaseMinutes> Phases, IReadOnlyList<HourBand> HourBands);
+
+/// <summary>An event's kind and timing, nothing else: no title, location or attendees.</summary>
+public sealed record UpcomingEvent(string Kind, DateTimeOffset StartsAt, DateTimeOffset? EndsAt, int MinutesUntil);
 
 public sealed record ContextKind(string Kind, int Events, DateOnly FirstDay, DateOnly LastDay);
 

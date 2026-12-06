@@ -288,6 +288,45 @@ public sealed class AnalyticsTests(TimescaleFixture timescale) : IAsyncLifetime
     }
 
     /// <summary>
+    /// A seam in the privacy contract: the title and meta stay in the warehouse, so the returned type
+    /// must not even have a place for them.
+    /// </summary>
+    [Fact]
+    public async Task Upcoming_context_returns_only_events_inside_the_window_and_no_content()
+    {
+        var now = DateTimeOffset.Parse("2026-12-06T10:00:00Z");
+        await using (var connection = await timescale.DataSource.OpenConnectionAsync())
+        {
+            await connection.ExecuteAsync(
+                """
+                insert into context (ts, ends_at, kind, label, meta, source, source_id) values
+                  ('2026-12-06T08:00:00Z', '2026-12-06T09:00:00Z', 'meeting', 'past secret title', '{"location":"x"}', 'test', 'past'),
+                  ('2026-12-06T12:30:00Z', '2026-12-06T13:00:00Z', 'meeting', 'inside secret title', '{"location":"y"}', 'test', 'inside'),
+                  ('2026-12-06T12:45:00Z', null, 'party', 'inside party', null, 'test', 'inside-party'),
+                  ('2026-12-09T10:00:00Z', '2026-12-09T11:00:00Z', 'meeting', 'outside secret title', null, 'test', 'outside')
+                """);
+        }
+
+        var events = await Repository().UpcomingContextAsync(now, hours: 24, kind: null, CancellationToken.None);
+
+        Assert.Equal(2, events.Count);
+        var meeting = events[0];
+        Assert.Equal("meeting", meeting.Kind);
+        Assert.Equal(DateTimeOffset.Parse("2026-12-06T12:30:00Z"), meeting.StartsAt);
+        Assert.Equal(DateTimeOffset.Parse("2026-12-06T13:00:00Z"), meeting.EndsAt);
+        Assert.Equal(150, meeting.MinutesUntil);
+        Assert.Null(events[1].EndsAt);
+
+        var onlyParty = await Repository().UpcomingContextAsync(now, hours: 24, kind: "party", CancellationToken.None);
+        Assert.Equal("party", Assert.Single(onlyParty).Kind);
+
+        var json = System.Text.Json.JsonSerializer.Serialize(events);
+        Assert.DoesNotContain("secret", json);
+        Assert.DoesNotContain("label", json, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("meta", json, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
     /// The column name reaches SQL by interpolation, so this is the boundary that keeps it safe.
     /// </summary>
     [Fact]
