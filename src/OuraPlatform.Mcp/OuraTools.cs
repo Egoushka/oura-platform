@@ -66,6 +66,25 @@ public static class OuraTools
         CancellationToken cancellationToken) =>
         await analytics.ContextKindsAsync(cancellationToken);
 
+    [McpServerTool(Name = "upcoming_context", Title = "Upcoming calendar events, timing only", ReadOnly = true, Idempotent = true)]
+    [Description(
+        "Events starting in the next `hours` hours, oldest first, as kind, startsAt, endsAt and "
+        + "minutesUntil. Titles, locations and attendees are deliberately not returned. endsAt is null "
+        + "when unknown. The calendar feed is read 14 days ahead, so at most 336 hours has data.")]
+    public static async Task<IReadOnlyList<UpcomingEvent>> UpcomingContext(
+        AnalyticsRepository analytics,
+        [Description("Look-ahead window in hours, 1 to 720.")] int hours,
+        [Description("Optional context kind from `context_kinds`, e.g. meeting.")] string? kind = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (hours is < 1 or > 720)
+        {
+            throw new McpException($"`hours` must be between 1 and 720, got {hours}.");
+        }
+
+        return await analytics.UpcomingContextAsync(DateTimeOffset.UtcNow, hours, kind, cancellationToken);
+    }
+
     // ----------------------------------------------------------------------
     // Analysis
     // ----------------------------------------------------------------------
