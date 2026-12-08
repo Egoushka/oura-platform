@@ -2,7 +2,7 @@
 name = "oura-platform"
 promise = "A self-hosted warehouse that copies your Oura Ring data into your own Postgres/TimescaleDB, to query with SQL, Grafana and an MCP server next to your calendar and tags."
 kind = "tool"
-tags = ["C# / .NET 10", "Postgres / TimescaleDB", "MCP server", "self-hosted"]
+tags = ["C# / .NET 10", "Postgres / TimescaleDB", "MCP server"]
 
 # Recorded in a checkout after `dotnet build`: the suite that needs no Oura account, no network and no Docker.
 [demo]
@@ -10,10 +10,10 @@ title = "the Oura client tests, run offline against recorded sandbox responses"
 cols = 96
 
 [[demo.step]]
-cmd = "dotnet test tests/OuraPlatform.Oura.Tests --no-build --nologo --logger 'console;verbosity=normal' 2>&1 | grep -E '^  Passed .*(401|scope|refresh)' | sed -E 's/^  Passed OuraPlatform\\.Oura\\.Tests\\.//; s/ \\[.*//' | sort"
+cmd = "dotnet test tests/OuraPlatform.Oura.Tests --no-build --list-tests | grep -E 'scope|401'"
 
 [[demo.step]]
-cmd = "dotnet test tests/OuraPlatform.Oura.Tests --no-build --nologo 2>&1 | grep -E '^(Passed|Failed)!'"
+cmd = "dotnet test tests/OuraPlatform.Oura.Tests --no-build | grep Passed!"
 
 [quickstart]
 image = "mcr.microsoft.com/dotnet/sdk:10.0"
