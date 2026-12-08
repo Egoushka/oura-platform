@@ -1,0 +1,19 @@
+# README system (Egoushka/ci readme-kit): the banner, the promise line and the demo are drawn from this file.
+name = "oura-platform"
+promise = "A self-hosted warehouse that copies your Oura Ring data into your own Postgres/TimescaleDB, to query with SQL, Grafana and an MCP server next to your calendar and tags."
+kind = "tool"
+tags = ["C# / .NET 10", "Postgres / TimescaleDB", "MCP server", "self-hosted"]
+
+# Recorded in a checkout after `dotnet build`: the suite that needs no Oura account, no network and no Docker.
+[demo]
+title = "the Oura client tests, run offline against recorded sandbox responses"
+cols = 96
+
+[[demo.step]]
+cmd = "dotnet test tests/OuraPlatform.Oura.Tests --no-build --nologo --logger 'console;verbosity=normal' 2>&1 | grep -E '^  Passed .*(401|scope|refresh)' | sed -E 's/^  Passed OuraPlatform\\.Oura\\.Tests\\.//; s/ \\[.*//' | sort"
+
+[[demo.step]]
+cmd = "dotnet test tests/OuraPlatform.Oura.Tests --no-build --nologo 2>&1 | grep -E '^(Passed|Failed)!'"
+
+[quickstart]
+image = "mcr.microsoft.com/dotnet/sdk:10.0"

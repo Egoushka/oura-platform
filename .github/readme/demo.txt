@@ -1,0 +1,12 @@
+$ dotnet test tests/OuraPlatform.Oura.Tests --no-build --nologo --logger 'console;verbosity=normal' 2>&1 | grep -E '^  Passed .*(401|scope|refresh)' | sed -E 's/^  Passed OuraPlatform\.Oura\.Tests\.//; s/ \[.*//' | sort
+OuraApiClientTests.A_missing_scope_is_named_rather_than_buried_in_a_401(scope: "heart_health")
+OuraApiClientTests.A_missing_scope_is_named_rather_than_buried_in_a_401(scope: "spo2")
+OuraApiClientTests.A_missing_scope_is_named_rather_than_buried_in_a_401(scope: "stress")
+OuraApiClientTests.An_ordinary_401_is_not_mistaken_for_a_scope_problem
+OuraAuthenticationHandlerTests.A_401_re_reads_the_store_so_a_re_consent_takes_effect_without_a_restart
+OuraAuthenticationHandlerTests.A_scope_401_never_refreshes_the_token
+OuraAuthenticationHandlerTests.An_ordinary_401_refreshes_once_and_retries
+OuraOAuthClientTests.Authorization_uri_escapes_the_space_between_scopes
+OuraOAuthClientTests.Email_scope_is_not_requested_by_default
+$ dotnet test tests/OuraPlatform.Oura.Tests --no-build --nologo 2>&1 | grep -E '^(Passed|Failed)!'
+Passed!  - Failed:     0, Passed:    82, Skipped:     0, Total:    82, Duration: 1 s - OuraPlatform.Oura.Tests.dll (net10.0)
