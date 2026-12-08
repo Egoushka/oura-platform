@@ -1,31 +1,67 @@
-# oura-platform
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.svg">
+  <img alt="oura-platform: A self-hosted warehouse that copies your Oura Ring data into your own Postgres/TimescaleDB, to query with SQL, Grafana and an MCP server next to your calendar and tags." src=".github/readme/banner-light.svg" width="100%">
+</picture>
 
-A self-hosted personal health warehouse. It pulls Oura Ring data out of Oura's cloud into your own
-Postgres/TimescaleDB so it can be joined against everything Oura will never see — calendar load,
-training, bedroom CO₂, body composition, glucose — and queried with SQL and Grafana.
+<p>
+  <a href="https://github.com/Egoushka/oura-platform/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Egoushka/oura-platform/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="Licence: Apache-2.0" src="https://img.shields.io/badge/licence-Apache--2.0-5f5a51"></a>
+</p>
 
-Runs on a single VPS under Docker Compose. Three small services (ingest, api, mcp), one database, no Kubernetes.
+A self-hosted warehouse that copies your Oura Ring data into your own Postgres/TimescaleDB, to query with SQL, Grafana and an MCP server next to your calendar and tags.
 
-**Quickstart:** [register an Oura app, run `./setup.sh`, authorize once](docs/guide/quickstart.md) — about five
-minutes. OAuth, storage, backfill and the scheduled poll, three Grafana dashboards, calendar and tag importers
-and an MCP server over the warehouse are built; see [what is and is not done](docs/guide/status.md). Webhooks
-are deliberately skipped: they are a latency optimisation on a pipeline that already works, and Oura's
-nightly data lands mid-morning either way.
+**Status: pre-1.0, tags `v0.4.0` and `v0.5.0`, no GitHub release yet.** OAuth, storage, backfill and the scheduled poll, three Grafana dashboards, calendar and tag importers and an MCP server over the warehouse are built; what is tested, partial or not built is listed with its evidence in [docs/guide/status.md](docs/guide/status.md). Webhooks are deliberately skipped: they are a latency optimisation on a pipeline that already works, and Oura's nightly data lands mid-morning either way.
 
-**Install** (needs Docker with the Compose plugin; the images come from `ghcr.io/egoushka`, no .NET SDK):
+Oura's app shows you your own data one metric at a time. This keeps every document Oura returns, verbatim, in a database you own, so it can be joined against what Oura never sees (calendar load and tags today; training, bedroom CO2, body composition and glucose are on the roadmap) and asked questions in SQL, in Grafana, or by a language model through MCP. It runs on one host under Docker Compose: three small services (ingest, api, mcp), one database, no Kubernetes.
 
-```bash
-tag=$(curl -fsSL https://api.github.com/repos/Egoushka/oura-platform/releases/latest | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')
-mkdir oura-platform && curl -fsSL "https://github.com/Egoushka/oura-platform/archive/refs/tags/$tag.tar.gz" | tar -xz -C oura-platform --strip-components=1
-cd oura-platform && ./setup.sh    # first run: asks for your Oura client id and secret, writes .env, starts the stack
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/demo-dark.svg">
+  <img alt="Terminal recording: the Oura client tests, run offline against recorded sandbox responses" src=".github/readme/demo-light.svg">
+</picture>
+
+<sub>A real run of the Oura client suite in a checkout, recorded by the README kit: the tests replay responses recorded from Oura's sandbox (see <a href="docs/guide/status.md">status</a>), so they need no Oura account, no network and no Docker. The first command lists the authorization and scope tests; the second is the summary line.</sub>
+
+## Quickstart
+
+You need the .NET 10 SDK and git. This clones the repository, builds it and runs the Oura client test suite. It needs no Oura account, no network after the package restore and no Docker, because the tests replay responses recorded from Oura's sandbox.
+
+```sh
+git clone --depth 1 https://github.com/Egoushka/oura-platform && cd oura-platform
+dotnet test tests/OuraPlatform.Oura.Tests
 ```
 
-Then open <http://localhost:8080/oauth/start> and approve at Oura. If something is off, `./scripts/doctor.sh`
-prints one redacted markdown report (setting names only, never values; it sends nothing anywhere) to paste into an issue.
+### Run it on your own Oura data
 
-Docs: <https://hrabovskyi.online/projects/oura-platform/docs/>
+This needs an Oura account with a ring, an Oura application you register yourself (client id and secret), Docker with the Compose plugin and a browser on the same machine. The stack pulls its images from `ghcr.io/egoushka`, so no .NET SDK is needed for it.
 
----
+```text
+1. Register an application at https://developer.ouraring.com with the redirect URI
+   http://localhost:8080/oauth/callback
+2. git clone https://github.com/Egoushka/oura-platform && cd oura-platform
+3. ./setup.sh --grafana       # asks for the client id and secret, writes .env, starts the stack
+4. Open http://localhost:8080/oauth/start and approve at Oura.
+5. docker compose logs -f ingest      # the backfill runs newest-first
+```
+
+[docs/guide/quickstart.md](docs/guide/quickstart.md) walks through each step with troubleshooting. If something is off, `./scripts/doctor.sh` prints one redacted markdown report (setting names only, never values; it sends nothing anywhere) to paste into an issue.
+
+## What it does
+
+- **Stores every Oura document verbatim** in `oura_raw`; every other table is a projection rebuilt from it with `--reproject`, without calling the API again.
+- **Authorizes with OAuth and keeps the token alive.** Oura's refresh token is single-use, so the refresh runs inside a transaction that locks the token row.
+- **Backfills and then polls.** The backfill walks newest-first and resumes after a restart; once done, a reconcile job re-fetches a trailing 7 days every 6 hours.
+- **Joins Oura against your own context.** Calendar events (any iCalendar URL) and Oura tags land in one `context` table that the dashboards and queries read next to `daily`.
+- **Ships three Grafana dashboards**, provisioned from `grafana/dashboards/` behind a compose profile.
+- **Answers questions over MCP.** Seven read-only tools return aggregates computed from the warehouse.
+
+## What it does not do
+
+- No webhooks: Oura's webhook path is not built ([status](docs/guide/status.md)).
+- No Personal Access Tokens: Oura deprecated them in December 2025 and there is no PAT code path in this repo.
+- No second ingest instance: the refresh token is single-use, so two instances against one Oura app would spend each other's token.
+- No medical advice: this is a personal data tool, not a medical device.
+- The MCP server never calls Oura, holds no credential and cannot write.
+- Not yet built: Home Assistant and environment sensors, Polar H10 ingest, local BLE, body metrics and CGM (the roadmap in [CLAUDE.md](CLAUDE.md#roadmap)).
 
 ## What it stores
 
@@ -286,9 +322,16 @@ docs/                       API notes, ADRs
 
 ---
 
+## Help and feedback
+
+- Something broke or unclear: [open an issue](https://github.com/Egoushka/oura-platform/issues/new/choose). Run `./scripts/doctor.sh` first and paste its report.
+- Questions and ideas: [Discussions](https://github.com/Egoushka/oura-platform/discussions).
+- A security problem: [report it privately](https://github.com/Egoushka/oura-platform/security/advisories/new), not in a public issue ([SECURITY.md](SECURITY.md)).
+- Docs: [docs/guide](docs/guide/index.md), also at <https://hrabovskyi.online/projects/oura-platform/docs/>.
+
 ## License
 
-Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Apache-2.0: see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 Not affiliated with or endorsed by Oura; "Oura" is a trademark of its owner. This is a personal
 data tool, not a medical device, and nothing it shows is medical advice.
