@@ -67,7 +67,7 @@ Set `API_PORT`, `MCP_PORT`, `POSTGRES_PORT` or `GRAFANA_PORT` in `.env`. If you 
 
 ## Report a problem
 
-Open an issue at <https://github.com/Egoushka/oura-platform/issues/new/choose>. Include:
+Open an issue at <https://github.com/Egoushka/oura-platform/issues/new/choose>. Paste the output of `./scripts/doctor.sh` (it hides secrets and sends nothing). Include:
 
 - the commit or image tag you run (`git rev-parse --short HEAD`, or the tag in `docker compose images`),
 - your OS and `docker compose version`,

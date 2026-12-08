@@ -12,6 +12,17 @@ and an MCP server over the warehouse are built; see [what is and is not done](do
 are deliberately skipped: they are a latency optimisation on a pipeline that already works, and Oura's
 nightly data lands mid-morning either way.
 
+**Install** (needs Docker with the Compose plugin; the images come from `ghcr.io/egoushka`, no .NET SDK):
+
+```bash
+tag=$(curl -fsSL https://api.github.com/repos/Egoushka/oura-platform/releases/latest | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')
+mkdir oura-platform && curl -fsSL "https://github.com/Egoushka/oura-platform/archive/refs/tags/$tag.tar.gz" | tar -xz -C oura-platform --strip-components=1
+cd oura-platform && ./setup.sh    # first run: asks for your Oura client id and secret, writes .env, starts the stack
+```
+
+Then open <http://localhost:8080/oauth/start> and approve at Oura. If something is off, `./scripts/doctor.sh`
+prints one redacted markdown report (setting names only, never values; it sends nothing anywhere) to paste into an issue.
+
 Docs: <https://hrabovskyi.online/projects/oura-platform/docs/>
 
 ---

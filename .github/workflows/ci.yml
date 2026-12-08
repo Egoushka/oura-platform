@@ -26,6 +26,14 @@ jobs:
       # Storage tests start TimescaleDB through Testcontainers; the hosted runner has Docker.
       - run: dotnet test --no-build -c Release
 
+  scripts:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork || github.event.pull_request.user.type == 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash tests/doctor/test-doctor.sh
+      - run: bash -n .github/outsider.sh
+
   secrets:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork || github.event.pull_request.user.type == 'Bot'
     runs-on: ubuntu-latest
