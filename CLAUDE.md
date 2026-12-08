@@ -5,7 +5,7 @@ can be joined against calendar, training, environment and lab data. Runs under D
 
 ## Stack
 
-.NET 10 · Worker Service (ingest) + Minimal API (OAuth callback, webhooks) + MCP server
+.NET 11 · Worker Service (ingest) + Minimal API (OAuth callback, webhooks) + MCP server
 (`ModelContextProtocol.AspNetCore`, HTTP transport, over the database) · Postgres 17 +
 TimescaleDB · Dapper + `NpgsqlBinaryImporter` · DbUp migrations · Polly · Serilog · Grafana
 (file-provisioned) · Docker Compose.

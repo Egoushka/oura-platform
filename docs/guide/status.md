@@ -99,7 +99,7 @@ Where these conflict, the docs on this site follow the code.
 
 ## Run the tests
 
-With the .NET 10 SDK, from a clone:
+With the .NET 11 SDK, from a clone:
 
 ```bash
 dotnet test tests/OuraPlatform.Oura.Tests       # no credentials, no network, no Docker

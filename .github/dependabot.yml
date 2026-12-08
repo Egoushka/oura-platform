@@ -8,10 +8,10 @@ updates:
     directory: /
     schedule: { interval: weekly }
     commit-message: { prefix: build }
-    # The projects target net10; the 11.x packages need an SDK and runtime bump first.
+    # The projects target net11; Microsoft.Extensions.* 12.x waits for the next SDK.
     ignore:
       - dependency-name: "Microsoft.Extensions.*"
-        update-types: ["version-update:semver-major"]
+        versions: [">=12"]
   - package-ecosystem: docker
     directory: /
     schedule: { interval: weekly }
