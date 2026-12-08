@@ -5,7 +5,7 @@ ARG PROJECT=OuraPlatform.Ingest
 # what it emits. Without it, `docker buildx --platform linux/amd64` on an arm64 laptop runs the whole
 # SDK under QEMU — minutes instead of seconds — and without either, the image silently matches the
 # laptop and dies on an amd64 host with `exec format error`.
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0-noble AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0-resolute AS build
 ARG PROJECT
 ARG TARGETARCH
 WORKDIR /src
@@ -31,7 +31,7 @@ RUN dotnet publish "src/${PROJECT}/${PROJECT}.csproj" \
         --no-restore
 
 # No --platform here: the runtime image must match the target, which buildx supplies.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS final
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute AS final
 ARG PROJECT
 WORKDIR /app
 

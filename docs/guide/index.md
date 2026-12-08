@@ -7,7 +7,7 @@ section: "Get started"
 
 oura-platform copies your Oura Ring data out of Oura's cloud into a Postgres/TimescaleDB database that you run. It keeps every document Oura returns verbatim, projects it into tables you can query with SQL, and writes calendar events and Oura's own tags into a `context` table beside it. The point is the join: readiness, HRV and sleep against what happened the evening before, which Oura never sees.
 
-It is written in C# on .NET 10 and runs under Docker Compose on one host ([README](../../README.md), [Directory.Build.props](../../Directory.Build.props), [docker-compose.yml](../../docker-compose.yml)).
+It is written in C# on .NET 11 and runs under Docker Compose on one host ([README](../../README.md), [Directory.Build.props](../../Directory.Build.props), [docker-compose.yml](../../docker-compose.yml)).
 
 ## Who it is for
 
