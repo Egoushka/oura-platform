@@ -12,6 +12,8 @@ and an MCP server over the warehouse are built; see [what is and is not done](do
 are deliberately skipped: they are a latency optimisation on a pipeline that already works, and Oura's
 nightly data lands mid-morning either way.
 
+Docs: <https://hrabovskyi.online/projects/oura-platform/docs/>
+
 ---
 
 ## What it stores
