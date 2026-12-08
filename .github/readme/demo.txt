@@ -9,4 +9,4 @@ $ dotnet test tests/OuraPlatform.Oura.Tests --no-build --list-tests | grep -E 's
     OuraPlatform.Oura.Tests.OuraOAuthClientTests.Authorization_uri_escapes_the_space_between_scopes
     OuraPlatform.Oura.Tests.OuraOAuthClientTests.Email_scope_is_not_requested_by_default
 $ dotnet test tests/OuraPlatform.Oura.Tests --no-build | grep Passed!
-Passed!  - Failed:     0, Passed:    82, Skipped:     0, Total:    82, Duration: 1 s - OuraPlatform.Oura.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    82, Skipped:     0, Total:    82, Duration: 1 s - OuraPlatform.Oura.Tests.dll (net11.0)
