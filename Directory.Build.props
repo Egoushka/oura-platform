@@ -12,4 +12,9 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
 
+  <!-- Dev builds skip the Roslyn analyzers (about 60% of compile CPU; source generators still run). Off in CI (CI=true) and when DOTNET_FAST_COMPILE is not 1:
+       the gate keeps them. DOTNET_FAST_COMPILE=0 dotnet build runs them locally. -->
+  <PropertyGroup Condition="'$(DOTNET_FAST_COMPILE)' == '1' and '$(CI)' != 'true' and '$(ContinuousIntegrationBuild)' != 'true'">
+    <RunAnalyzers>false</RunAnalyzers>
+  </PropertyGroup>
 </Project>
