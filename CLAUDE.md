@@ -99,3 +99,8 @@ need a public HTTPS endpoint) · Stage 4 MCP server over this database ✅ ·
 Stage 5 Home Assistant + environment sensors ·
 Stage 6 Polar H10 RR/ECG ingest · Stage 7 local BLE (`open_oura`, experimental) ·
 Stage 8 body metrics + CGM.
+
+## Landing
+- This repo lands directly through the workspace landing service (`ws ship`, `land = true` in the workspace `repos.toml`): no PR, no rebase turn; GitHub `master` is the saved copy the service pushes after its check (the default branch here is `master`). Workflow files, guard and secrets-policy paths and any database migration still go as a PR (a second reader is the point). Everything under `db/migrations/` is a PR.
+- The check is the declared `fast_tier`: `dotnet-fast.py --skip-docker --narrow 40` from the workspace tools, which runs the affected test projects and leaves out the TimescaleDB/Testcontainers classes (the service has no Docker). Those run on GitHub: `ci.yml` fires on the push to `master`.
+- A landing fires what a PR merge did: `ci.yml` and `readme.yml` on `master`. Images (`release-images.yml`) are built only from `v*` tags, so nothing deploys from a landing.
