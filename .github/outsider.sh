@@ -15,7 +15,6 @@
 set -euo pipefail
 
 REPO="${OUTSIDER_REPO:-Egoushka/oura-platform}"
-API="https://api.github.com/repos/${REPO}"
 
 die() { echo "OUTSIDER-FAIL: $*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1 || die "$1 is required on the machine (a stranger needs it too)"; }
@@ -38,10 +37,15 @@ cleanup() {
 trap cleanup EXIT
 
 echo "== latest release of ${REPO}"
-release="$(fetch "${API}/releases/latest")" \
-  || die "no published release found for ${REPO} (GitHub answered an error for ${API}/releases/latest). The first release must be cut before a stranger can install."
-tag="$(printf '%s\n' "$release" | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -n1)"
-[[ -n "$tag" ]] || die "the latest release has no tag_name"
+# The latest tag comes from the public release page redirect, not the REST API: the API answers 403 once the shared runner
+# IP's small hourly limit is gone (outsider run 48170220220, 2026-12-08), and a stranger has no token.
+final="$(curl -sSL -o /dev/null -w '%{url_effective}' "https://github.com/${REPO}/releases/latest")" \
+  || die "could not reach github.com"
+case "$final" in
+  */releases/tag/*) tag="${final##*/releases/tag/}" ;;
+  *) die "no published release found for ${REPO} (https://github.com/${REPO}/releases/latest ended at ${final}). The first release must be cut before a stranger can install." ;;
+esac
+[[ -n "$tag" ]] || die "the latest release has no tag"
 version="${tag#v}"
 echo "release ${tag}"
 
