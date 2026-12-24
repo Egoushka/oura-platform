@@ -138,7 +138,7 @@ With `Oura__UseSandbox=true` the client calls Oura's sandbox, which accepts any 
 `docker-compose.yml` and `OuraOptions` still require `Oura__ClientId` and `Oura__ClientSecret`, so set both to any non-empty placeholder. A recent `Oura__BackfillFrom` keeps the run short. The api's health check stays `Degraded`, since no token is ever stored.
 
 > [!CAUTION]
-> Use a separate database for the sandbox. `ingest_window` does not record which API a window came from, so a later production backfill against the same database skips every window the sandbox run completed, and the fabricated documents stay in `oura_raw` ([BackfillJob.cs](../../src/OuraPlatform.Ingest/BackfillJob.cs)). `docker compose down -v` deletes the `timescale-data` volume, and everything the warehouse holds with it.
+> Use a separate database for the sandbox. `ingest_window` does not record which API a window came from, so a later production backfill against the same database skips every settled window the sandbox run completed (one recorded more than `Oura:ReconcileTrailingDays` after its last day), and the fabricated documents stay in `oura_raw` ([BackfillJob.cs](../../src/OuraPlatform.Ingest/BackfillJob.cs)). `docker compose down -v` deletes the `timescale-data` volume, and everything the warehouse holds with it.
 
 Next: [Which MCP to use](mcp.md), [Operate the warehouse](operations.md) to add calendar context, and [Troubleshooting](troubleshooting.md) if something above did not match.
 
