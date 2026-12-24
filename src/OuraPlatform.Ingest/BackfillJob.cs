@@ -8,9 +8,9 @@ namespace OuraPlatform.Ingest;
 
 /// <summary>
 /// Walks every collection from <see cref="OuraOptions.BackfillFrom"/> to today, one window at a
-/// time. Idempotent and resumable: completed windows are recorded in <c>ingest_window</c> and
-/// skipped on the next run, and every write is an upsert, so killing this mid-run and restarting
-/// converges.
+/// time. Idempotent and resumable: finished windows are recorded in <c>ingest_window</c>, those
+/// whose days had settled are skipped on the next run, and every write is an upsert, so killing
+/// this mid-run and restarting converges.
 /// </summary>
 public sealed class BackfillJob
 {
@@ -79,7 +79,9 @@ public sealed class BackfillJob
         DateOnly today,
         CancellationToken cancellationToken)
     {
-        var completed = await _windows.CompletedWindowStartsAsync(collection.Name, cancellationToken).ConfigureAwait(false);
+        var completed = await _windows
+            .CompletedWindowStartsAsync(collection.Name, _options.ReconcileTrailingDays, cancellationToken)
+            .ConfigureAwait(false);
 
         // Newest first: a backfill interrupted on day one still leaves the most useful data behind,
         // and Grafana has something to draw before the 2020 windows finish.

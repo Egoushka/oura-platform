@@ -32,7 +32,7 @@ A migration is never edited once applied; a change is a new numbered file ([CLAU
 > [!CAUTION]
 > `oauth_tokens` holds a live, single-use refresh token. Keep it out of dumps and copies: a second process that spends it strands the first. `scripts/export-warehouse.sh` leaves it out ([export-warehouse.sh](../../scripts/export-warehouse.sh)).
 
-**`ingest_window`** records backfill progress. Primary key `(doc_type, window_start)`, with `window_end` (inclusive), `document_count` and `completed_at`. A window is recorded only after all its documents are written, and the backfill skips every `window_start` already here. The reconcile job does not write to it ([IngestPipeline.cs](../../src/OuraPlatform.Ingest/IngestPipeline.cs)).
+**`ingest_window`** records backfill progress. Primary key `(doc_type, window_start)`, with `window_end` (inclusive), `document_count` and `completed_at`. A window is recorded only after all its documents are written, and the backfill skips a `window_start` only if its `completed_at` date (UTC) is more than `Oura:ReconcileTrailingDays` after its `window_end`. The reconcile job does not write to it ([IngestPipeline.cs](../../src/OuraPlatform.Ingest/IngestPipeline.cs)).
 
 ## Daily and event tables
 
