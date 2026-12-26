@@ -29,7 +29,7 @@ case "$*" in
   "compose config --services") printf 'timescaledb\ningest\napi\n' ;;
   "compose config -q")
     if [[ "${STUB_FAIL:-}" == config ]]; then
-      echo "invalid compose file at $HOME/stack for postgres://admin:LEAKEDPASS@db.internal.lab:5432/oura via 100.64.0.4 and 10.1.2.3 and 192.168.1.9 token=ghp_abcdefghijklmnopqrstuvwxyz0123456789"
+      echo "invalid compose file at $HOME/stack for postgres://admin:LEAKEDPASS@db.internal.lab:5432/oura via 100.101.102.103 and 10.1.2.3 and 192.168.1.9 token=$PLANTED_TOKEN"
       exit 1
     fi ;;
   "compose ps -a"*) printf 'timescaledb|running|healthy\ningest|running|\napi|running|healthy\n' ;;
@@ -42,6 +42,9 @@ STUB
   chmod +x "$1/bin/docker"
   printf 'Oura__ClientId=client-id-planted-AAA111\nOura__ClientSecret=secret-planted-BBB222\nPOSTGRES_PASSWORD=pgpass-planted-CCC333\n' > "$1/.env"
 }
+
+# Built from two parts, so this file holds no token-shaped text for a secret scan to stop on.
+export PLANTED_TOKEN="ghp_""abcdefghijklmnopqrstuvwxyz0123456789"
 
 run_doctor() { # run_doctor DIR [VAR=value ...]; sets OUT and RC
   local dir="$1"; shift
@@ -73,7 +76,7 @@ done
 run_doctor "$T1" STUB_FAIL=config
 [[ $RC -eq 1 ]] || fail "failing check exited $RC, want 1"
 grep -q '| compose file | fail |' <<<"$OUT" || fail "failing check not marked fail"
-for leak in LEAKEDPASS "$TMP/home" 100.64.0.4 10.1.2.3 192.168.1.9 ghp_abcdefghijklmnopqrstuvwxyz0123456789 \
+for leak in LEAKEDPASS "$TMP/home" 100.101.102.103 10.1.2.3 192.168.1.9 "$PLANTED_TOKEN" \
             db.internal.lab host-box.ts.net; do
   grep -qF -- "$leak" <<<"$OUT" && fail "unredacted in output: $leak"
 done

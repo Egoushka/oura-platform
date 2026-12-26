@@ -10,7 +10,7 @@
 
 A self-hosted warehouse that copies your Oura Ring data into your own Postgres/TimescaleDB, to query with SQL, Grafana and an MCP server next to your calendar and tags.
 
-**Status: pre-1.0, tags `v0.4.0` and `v0.5.0`, no GitHub release yet.** OAuth, storage, backfill and the scheduled poll, three Grafana dashboards, calendar and tag importers and an MCP server over the warehouse are built; what is tested, partial or not built is listed with its evidence in [docs/guide/status.md](docs/guide/status.md). Webhooks are deliberately skipped: they are a latency optimisation on a pipeline that already works, and Oura's nightly data lands mid-morning either way.
+**Status: pre-1.0 ([releases](https://github.com/Egoushka/oura-platform/releases)).** OAuth, storage, backfill and the scheduled poll, three Grafana dashboards, calendar and tag importers and an MCP server over the warehouse are built; what is tested, partial or not built is listed with its evidence in [docs/guide/status.md](docs/guide/status.md). Webhooks are deliberately skipped: they are a latency optimisation on a pipeline that already works, and Oura's nightly data lands mid-morning either way.
 
 Oura's app shows you your own data one metric at a time. This keeps every document Oura returns, verbatim, in a database you own, so it can be joined against what Oura never sees (calendar load and tags today; training, bedroom CO2, body composition and glucose are on the roadmap) and asked questions in SQL, in Grafana, or by a language model through MCP. It runs on one host under Docker Compose: three small services (ingest, api, mcp), one database, no Kubernetes.
 
@@ -23,7 +23,7 @@ Oura's app shows you your own data one metric at a time. This keeps every docume
 
 ## Quickstart
 
-You need the .NET 10 SDK and git. This clones the repository, builds it and runs the Oura client test suite. It needs no Oura account, no network after the package restore and no Docker, because the tests replay responses recorded from Oura's sandbox.
+You need the .NET 11 SDK and git. This clones the repository, builds it and runs the Oura client test suite. It needs no Oura account, no network after the package restore and no Docker, because the tests replay responses recorded from Oura's sandbox.
 
 ```sh
 git clone --depth 1 https://github.com/Egoushka/oura-platform && cd oura-platform
