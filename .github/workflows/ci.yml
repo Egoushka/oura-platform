@@ -51,8 +51,9 @@ jobs:
       # Prints short hashes only: echoing the offending address would publish it in the log.
       - name: Every commit uses a GitHub noreply address
         run: |
+          # ws-ship@local: the landing tool's own committer (bc3e58b); not a mailbox, identifies nobody.
           bad=$(git log --format='%h %ae%n%h %ce' \
-            | grep -vE ' ([^ @]+@users\.noreply\.github\.com|noreply@github\.com)$' || true)
+            | grep -vE ' ([^ @]+@users\.noreply\.github\.com|noreply@github\.com|ws-ship@local)$' || true)
           if [ -n "$bad" ]; then
             echo "Commits with an address that is not a GitHub noreply one:"
             echo "$bad" | cut -d' ' -f1 | sort -u
