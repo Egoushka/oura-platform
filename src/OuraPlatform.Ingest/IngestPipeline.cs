@@ -42,7 +42,7 @@ public sealed class IngestPipeline
     /// <param name="recordProgress">
     /// Backfill bookkeeping. Only the backfill sets this: its windows are the ones
     /// <c>ingest_window</c> describes, and a reconcile window that happened to share a start date
-    /// would otherwise shrink a completed month to a week and make the backfill skip the rest of it.
+    /// would otherwise shrink a completed month to a week and make the backfill fetch it again.
     /// </param>
     public async Task<int> IngestWindowAsync(
         OuraCollection collection,

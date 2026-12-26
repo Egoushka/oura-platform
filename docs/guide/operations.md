@@ -130,7 +130,7 @@ docker compose run --rm ingest --reproject
 docker compose up -d
 ```
 
-Restore before you authorize the new host. The dump holds rows only, so it collides with anything an ingest has already written. Then authorize at `/oauth/start`. The backfill skips the windows recorded in the restored `ingest_window`.
+Restore before you authorize the new host. The dump holds rows only, so it collides with anything an ingest has already written. Then authorize at `/oauth/start`. The backfill skips the windows the restored `ingest_window` shows as settled and fetches the recent ones again.
 
 > [!CAUTION]
 > Stop the ingest on the old host before the new one runs, and leave it stopped. The refresh token is single-use: two ingests against one Oura application race to spend it, and the loser holds a token Oura has already invalidated ([README](../../README.md#moving-to-another-host)).

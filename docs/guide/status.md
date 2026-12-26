@@ -54,7 +54,7 @@ The tests call neither Oura's production API nor the network. The Oura suite rep
 
 **Refresh before expiry and after a `401`.** The handler asks the store for a refresh from `Oura:RefreshSkew` before expiry, and once after an ordinary `401`. `OuraTokenStore.RefreshAsync` spends the refresh token only when the stored pair has expired, and treats an unexpired pair as one another caller already rotated (`Refresh_is_skipped_when_another_caller_already_rotated`). Together they rotate the pair only after it expires, and a `401` on an unexpired token is retried with the same token and then fails. `An_ordinary_401_refreshes_once_and_retries` passes because its fake store always rotates; no test runs the handler against the real store ([OuraAuthenticationHandler.cs](../../src/OuraPlatform.Oura/Auth/OuraAuthenticationHandler.cs)).
 
-**Ingest loop.** `OuraPlatform.Ingest` has no test project, so `IngestWorker`, `BackfillJob`, `ReconcileJob` and `IngestPipeline` are untested. The client, windows, repositories and projector underneath them are tested.
+**Ingest loop.** `OuraPlatform.Ingest` has no test project of its own. `BackfillResumeTests` in the storage tests covers which windows `BackfillJob` fetches again; `IngestWorker` and `ReconcileJob` are untested, as is `IngestPipeline` with documents in a window. The client, windows, repositories and projector underneath them are tested.
 
 **`--reproject`.** `ReprojectCommand` has no test. `Projections_can_be_rebuilt_from_raw_alone` covers the projector half, after emptying the tables itself; the command upserts over existing rows and empties nothing.
 

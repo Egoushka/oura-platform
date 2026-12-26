@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\OuraPlatform.Storage\OuraPlatform.Storage.csproj" />
+    <ProjectReference Include="..\..\src\OuraPlatform.Ingest\OuraPlatform.Ingest.csproj" />
   </ItemGroup>
 
 </Project>

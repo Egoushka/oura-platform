@@ -14,15 +14,23 @@ public sealed class IngestWindowRepository
 
     public IngestWindowRepository(NpgsqlDataSource dataSource) => _dataSource = dataSource;
 
+    /// <summary>Starts of the windows recorded more than <paramref name="settleDays"/> after their
+    /// last day. An earlier record may have missed data that had not landed yet, or the rest of a
+    /// window that was cut off at that day's date, so it has to be fetched again.</summary>
     public async Task<IReadOnlySet<DateOnly>> CompletedWindowStartsAsync(
         string docType,
+        int settleDays,
         CancellationToken cancellationToken)
     {
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
 
         var starts = await connection.QueryAsync<DateOnly>(new CommandDefinition(
-            "select window_start from ingest_window where doc_type = @docType",
-            new { docType },
+            """
+            select window_start from ingest_window
+            where doc_type = @docType
+              and (completed_at at time zone 'UTC')::date - window_end > @settleDays
+            """,
+            new { docType, settleDays },
             cancellationToken: cancellationToken)).ConfigureAwait(false);
 
         return starts.ToHashSet();
